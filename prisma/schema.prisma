@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+}
+
+model Student {
+  id        String   @id @default(cuid())
+  nisn      String   @unique
+  nama      String
+  kelas     String
+  jurusan   String
+  createdAt DateTime @default(now())
+
+  result    GraduationResult?
+}
+
+model GraduationResult {
+  id         String   @id @default(cuid())
+  studentId  String   @unique
+  status     String
+  nilaiRata  Float?
+  keterangan String?
+  createdAt  DateTime @default(now())
+
+  student    Student  @relation(fields: [studentId], references: [id])
+}
+
+model Announcement {
+  id          String   @id @default(cuid())
+  judul       String
+  pesan       String
+  jadwal      DateTime
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
